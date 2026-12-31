@@ -398,9 +398,9 @@ async function recordOnPage(tabId: number, on: boolean) {
 }
 
 async function startRecording(tab: Tab) {
-  const { apiOnly } = await getSettings();
+  const { apiOnly, assets } = await getSettings();
   if (recording) throw new Error(t('errRecording'));
-  const next = new DebugRecording(tab.id!, (limited) => void recordOnPage(tab.id!, limited), () => shootSoon(tab.id!), apiOnly);
+  const next = new DebugRecording(tab.id!, (limited) => void recordOnPage(tab.id!, limited), () => shootSoon(tab.id!), assets && !apiOnly);
   recording = next;
   try {
     await next.start();
@@ -486,6 +486,8 @@ async function createReport(tab: Tab, description: string) {
     } catch (e) { notes.push(`${t('noteScreenshot')}: ${String(e)}`); }
   }
 
+  const preview = screenshot && await lightCopy(screenshot);
+
   let page: PageData | null = null;
   try {
     const [injected] = await chrome.scripting.executeScript({
@@ -521,7 +523,7 @@ async function createReport(tab: Tab, description: string) {
   const light = mergeResources(seen, page?.resources ?? []);
   const version = chrome.runtime.getManifest().version;
   const files = buildReport({
-    settings, description, time, version, host, page, screenshot, notes, viewer,
+    settings, description, time, version, host, page, screenshot, preview, notes, viewer,
     shots: current?.shots ?? (saved?.host === hostOf(tab.url) && tabShots.get(tabId)?.host === saved.host ? tabShots.get(tabId)!.shots : []),
     console: current ? fillConsoleGaps(current.journal.console, journal.console, current.gaps) : journal.console,
     network: current ? addPageRequests(fillNetworkGaps(current.entries, light, current.gaps), current.pageRequests, current.gaps) : light,
@@ -536,6 +538,18 @@ async function createReport(tab: Tab, description: string) {
     dropRecording();
     await hideRecording(tabId);
   }
+}
+
+/** Полный снимок лежит в архиве отдельно, а в report.html хватает WebP: на страницах с текстом он вдвое легче PNG, а JPEG тяжелее. */
+async function lightCopy(png: Uint8Array): Promise<Uint8Array | undefined> {
+  try {
+    const bitmap = await createImageBitmap(new Blob([png as BlobPart], { type: 'image/png' }));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const webp = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/webp', quality: 0.8 })).arrayBuffer());
+    return webp.length < png.length ? webp : undefined;
+  } catch { return undefined; }
 }
 
 let preparing = 0;

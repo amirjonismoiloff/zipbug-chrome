@@ -29,7 +29,7 @@ export function buildHar(entries: NetEntry[], full: boolean, version: string) {
 
 function toHarEntry(e: NetEntry) {
   const time = Math.max(0, (e.end ?? e.start) - e.start);
-  const comment = [e.comment, e.end === undefined ? t('harPending') : '']
+  const comment = [e.comment, e.omitted ? t('harOmitted') : '', e.end === undefined ? t('harPending') : '']
     .filter(Boolean).join(' ');
   const requestType = e.requestHeaders.find((h) => h.name.toLowerCase() === 'content-type')?.value ?? '';
   return {
@@ -102,14 +102,20 @@ export function isAborted(error: string | undefined): boolean {
   return /ERR_ABORTED|^AbortError|^abort$/.test(error ?? '');
 }
 
+const PAGE = /^(?:document|main_frame|sub_frame)$/;
 /** Файлы оформления и кода страница иногда загружает через fetch: это не API. */
 const ASSET = /^(?:font\/|image\/svg|text\/css)|javascript|font-woff/i;
 
 /** Запрос к API: fetch, XHR, EventSource, WebSocket или отправка обычной формы. Типы называют по-разному отладчик, webRequest и Performance API. */
 export function isApi(e: NetEntry): boolean {
-  if (/^(?:document|main_frame|sub_frame)$/.test(e.type)) return !/^(?:GET|HEAD|UNKNOWN)$/.test(e.method);
+  if (PAGE.test(e.type)) return !/^(?:GET|HEAD|UNKNOWN)$/.test(e.method);
   if (!/^(?:xhr|xmlhttprequest|fetch|eventsource|websocket)$/.test(e.type)) return false;
   return !/^(?:GET|UNKNOWN)$/.test(e.method) || !ASSET.test(e.mimeType ?? headerOf(e, 'content-type'));
+}
+
+/** Успешно загруженный файл сайта: скрипт, стиль, шрифт, картинка. Его можно открыть по адресу, а места он занимает больше всего. */
+export function isAsset(e: NetEntry): boolean {
+  return !isApi(e) && !isFailed(e) && !PAGE.test(e.type);
 }
 
 export function isFailed(e: NetEntry): boolean {

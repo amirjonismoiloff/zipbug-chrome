@@ -28,6 +28,8 @@ const PERSONAL: [RegExp, (value: string) => string][] = [
   [/e-?mail/i, first],
   [/card[_-]?(?:num|no)|iban/i, (v) => last(v, 12, 4)],
   [/(?<!micro|head|ear|i)phone|passport/i, (v) => last(v, 7, 2)],
+  // Одно слово здесь обычно название компонента или списка, а имя человека состоит из нескольких.
+  [/display[_-]?name/i, (v) => (/\s|%20|\+|\\u0020/.test(v.trim()) ? first(v) : v)],
   [/login|user[_-]?name|^user$|(?:first|last|middle|full|given|family)[_-]?name|surname|patronymic/i, first],
 ];
 

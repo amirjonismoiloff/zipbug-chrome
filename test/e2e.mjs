@@ -31,6 +31,8 @@ const server = createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'set-cookie': `sid=${SECRET}; HttpOnly` }).end(html);
   } else if (req.url === '/api/slow') {
     setTimeout(() => res.writeHead(200).end(), 3000);
+  } else if (req.url === '/large') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('<p>большая</p>' + '<i>x</i>'.repeat(200_000));
   } else if (req.url === '/extra.css') {
     res.writeHead(200, { 'content-type': 'text/css' }).end('a{}');
   } else if (req.url === '/ok') {
@@ -275,6 +277,7 @@ try {
     await page.waitForTimeout(1500);
     await addStyle();
     await page.evaluate(() => fetch('/ok').then((r) => r.text()));
+    await page.evaluate(() => new Promise((done) => document.body.append(Object.assign(document.createElement('iframe'), { src: '/large', onload: done }))));
     await page.waitForTimeout(300);
     await send({ type: 'run', description: '' });
     const files = await lastZip();
@@ -287,6 +290,14 @@ try {
   assert.ok(apiReport.entries.some((e) => e.request.url.includes('/api?')));
   const everything = await record({});
   assert.ok(has(everything.entries, '/extra.css') && has(everything.entries, '/ok'));
+
+  const css = (entries) => entries.find((e) => e.request.url.endsWith('/extra.css')).response.content;
+  assert.equal(css(everything.entries).text, undefined, 'содержимое стиля');
+  assert.equal(css(everything.entries).size, 3, 'размер стиля');
+  assert.ok(everything.entries.find((e) => e.request.url === url).response.content.text.includes('<'), 'HTML страницы');
+  assert.match(everything.entries.find((e) => e.request.url.endsWith('/large')).response.content.text, /^<p>большая/, 'страница больше 1 МБ');
+  assert.match(everything.files['report.html'], /"screenshot":"data:image\/webp/);
+  assert.equal(css((await record({ assets: true })).entries).text, 'a{}');
 
   const look = await context.newPage();
   const openReport = async (files, name) => {
@@ -304,6 +315,26 @@ try {
   const total = await look.locator('.row').count();
   assert.ok(total > before);
   assert.match(await look.locator('[data-view=requests]').innerText(), new RegExp('\\(' + total + '\\)'));
+  // Поиск: по пути, домену и методу, вместе с «Только запросы к API»
+  const find = (text) => look.locator('.search').fill(text);
+  await find('/API/form');
+  assert.equal(await look.locator('.row').count(), 1);
+  assert.match(await look.locator('.detail').innerText(), /\/api\/form/);
+  assert.match(await look.locator('[data-view=requests]').innerText(), /\(1\)/);
+  await find(new URL(url).host);
+  assert.equal(await look.locator('.row').count(), total, 'свой домен');
+  await find('post form');
+  assert.equal(await look.locator('.row').count(), 1);
+  await find('other.test');
+  assert.equal(await look.locator('.row').count(), 0);
+  assert.match(await look.locator('.list').innerText(), /Ничего не найдено/);
+  await find('extra.css');
+  assert.equal(await style.count(), 1);
+  await look.locator('.only input').check();
+  assert.match(await look.locator('.list').innerText(), /скрытые запросы \(1\)/);
+  await find('');
+  assert.equal(await look.locator('.row').count(), before);
+  if (process.env.SHOT) { await find('/api'); await look.screenshot({ path: process.env.SHOT.replace('.png', '-search.png') }); }
   await openReport(apiReport.files, 'api.html');
   assert.ok(!(await look.locator('.only').isVisible()), 'скрывать нечего');
   await look.close();
