@@ -14,6 +14,8 @@ export const LIMITS = {
   journalBytes: 8_000_000,
   recordedRequests: 5000,
   body: 1_000_000,
+  /** HTML страницы бывает больше обычного ответа, а таких запросов мало. */
+  page: 3_000_000,
   bodiesTotal: 50_000_000,
 };
 

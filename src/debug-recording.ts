@@ -1,7 +1,7 @@
 import { t } from './core/i18n';
 import type { Gap } from './core/gaps';
 import { addConsole, addStep, clip, emptyJournal, LIMITS, parseStep } from './core/journal';
-import { isAborted, isApi, isFailed } from './core/har';
+import { isAborted, isAsset } from './core/har';
 import type { ConsoleEntry, Header, Journal, NetEntry, PanelState, Shot } from './core/types';
 
 type Params = Record<string, any>;
@@ -47,7 +47,7 @@ export class DebugRecording {
   /** Запросы, которые во время перерывов увидел скрипт на странице. */
   readonly pageRequests: NetEntry[] = [];
 
-  constructor(readonly tabId: number, private onLimited: (limited: boolean) => void, private onError: () => void, private apiOnly = false) {}
+  constructor(readonly tabId: number, private onLimited: (limited: boolean) => void, private onError: () => void, private keepAssets = false) {}
 
   addPageRequest(entry: NetEntry) {
     const size = (entry.body?.length ?? 0) + (entry.postData?.length ?? 0);
@@ -205,6 +205,11 @@ export class DebugRecording {
         if (entry) entry.responseHeaders = toHeaders(p.headers);
         return;
       }
+      case 'Network.dataReceived': {
+        const entry = this.byId.get(p.requestId);
+        if (entry) entry.size = (entry.size ?? 0) + p.dataLength;
+        return;
+      }
       case 'Network.loadingFinished': return this.onFinished(p);
       case 'Network.loadingFailed': {
         const entry = this.byId.get(p.requestId);
@@ -293,9 +298,10 @@ export class DebugRecording {
     const entry = this.byId.get(p.requestId);
     if (!entry) return;
     entry.end = p.timestamp * 1000 + this.wallOffset;
-    // В отчёт такой запрос не войдёт: не тратим на него место.
-    if (this.apiOnly && !isApi(entry) && !isFailed(entry)) return;
-    if (p.encodedDataLength > LIMITS.body || this.bodyBytes >= LIMITS.bodiesTotal) { this.skippedBodies++; return; }
+    // В отчёт такое содержимое не войдёт: не тратим на него место.
+    if (!this.keepAssets && isAsset(entry)) return;
+    const max = entry.type === 'document' ? LIMITS.page : LIMITS.body;
+    if (p.encodedDataLength > max || this.bodyBytes >= LIMITS.bodiesTotal) { this.skippedBodies++; return; }
     const job = this.send('Network.getResponseBody', { requestId: p.requestId }).then((r) => {
       let body: string = r.body;
       let base64: boolean = r.base64Encoded;
@@ -304,7 +310,7 @@ export class DebugRecording {
         body = new TextDecoder().decode(Uint8Array.from(atob(body), (c) => c.charCodeAt(0)));
         base64 = false;
       }
-      if (body.length > LIMITS.body || this.bodyBytes + body.length > LIMITS.bodiesTotal) { this.skippedBodies++; return; }
+      if (body.length > max || this.bodyBytes + body.length > LIMITS.bodiesTotal) { this.skippedBodies++; return; }
       this.bodyBytes += body.length;
       entry.body = body;
       entry.bodyBase64 = base64;

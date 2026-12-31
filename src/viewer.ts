@@ -142,10 +142,11 @@ function showRequest(r: ViewerRequest) {
     [l.started, clock(r.start, true)],
     [l.duration, r.end === undefined ? undefined : `${Math.round(r.end - r.start)} ms`],
     [l.type, r.type],
+    [l.size, r.size ? `${(r.size / 1024).toFixed(r.size < 10_240 ? 1 : 0)} KB` : undefined],
     [l.note, r.comment],
   ]));
   if (r.postData !== undefined || !/^(GET|HEAD|OPTIONS)$/.test(r.method)) section(l.sent, r.postData, data.full || r.failed ? l.sentMissing : l.lightMissing);
-  section(l.received, r.binary ? undefined : r.body, r.binary ? l.binary : data.full || r.failed ? l.receivedMissing : l.lightMissing);
+  section(l.received, r.binary ? undefined : r.body, r.omitted ? l.omitted : r.binary ? l.binary : data.full || r.failed ? l.receivedMissing : l.lightMissing);
   if (r.shortened) detail.append(make('p', l.shortened, 'note'));
   if (r.failed) showShot(r.end ?? r.start);
   fold(l.requestHeaders, r.requestHeaders);
@@ -193,11 +194,29 @@ const extra = new Set(rows.filter((r) => r.request && !r.request.api && !r.reque
 const apiOnly = make('input');
 apiOnly.type = 'checkbox';
 apiOnly.checked = true;
-const visible = (all: Row[]) => (apiOnly.checked ? all.filter((r) => !extra.has(r)) : all);
+const search = make('input', '', 'search');
+search.type = 'search';
+search.placeholder = l.search;
+search.setAttribute('aria-label', l.search);
+search.spellcheck = false;
+/** Адрес целиком: в списке свой домен и параметры не показаны, но искать по ним нужно. */
+const haystack = new Map(rows.map((row) => [row, [
+  row.kind, row.text, row.request?.url, row.request?.method, row.request?.status, row.request?.type,
+  row.error?.message, row.error?.source, row.error?.page, row.step?.page,
+].filter(Boolean).join('\n').toLowerCase()]));
+/** Слова через пробел должны найтись все: «post partners». */
+function matching(all: Row[]): Row[] {
+  const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.length ? all.filter((row) => terms.every((term) => haystack.get(row)!.includes(term))) : all;
+}
+const visible = (all: Row[]) => matching(apiOnly.checked ? all.filter((r) => !extra.has(r)) : all);
 const only = make('label', '', 'only');
 const hiddenCount = make('span');
 only.append(apiOnly, l.apiOnly, hiddenCount);
 only.hidden = !extra.size;
+const tools = make('div', '', 'tools');
+tools.hidden = !rows.length;
+tools.append(search, only);
 
 const views: { id: string; label: string; rows?: Row[]; show?: () => void }[] = [
   { id: 'important', label: l.important, rows: rows.filter((r) => r.step || failures.includes(r)) },
@@ -247,6 +266,10 @@ function open(id: string) {
     buttons.set(row, button);
     return button;
   }));
+  if (!shown.length) {
+    const hidden = matching(view.rows).length;
+    list.replaceChildren(make('p', hidden ? l.foundHidden.replace('{n}', String(hidden)) : l.notFound, 'note'));
+  }
   select(selected && buttons.has(selected) ? selected : shown.findLast((r) => r.bad) ?? shown.at(-1));
   if (selected) buttons.get(selected)?.scrollIntoView({ block: 'nearest' });
 }
@@ -275,7 +298,9 @@ function count() {
   }
   hiddenCount.textContent = apiOnly.checked ? l.apiHidden.replace('{n}', String(extra.size)) : '';
 }
-apiOnly.addEventListener('change', () => { count(); open(current); });
+const refresh = () => { count(); open(current); };
+apiOnly.addEventListener('change', refresh);
+search.addEventListener('input', refresh);
 count();
 
 // ---------- Страница ----------
@@ -292,5 +317,5 @@ document.body.append(brand, make('h1', first || data.title));
 if (rest.join('').trim()) document.body.append(make('p', rest.join('\n').trim(), 'more'));
 document.body.append(make('p', [data.address, day(data.time), ...data.summary].filter(Boolean).join(' · '), 'meta'));
 if (!rows.length) document.body.append(make('p', l.nothing, 'note'));
-document.body.append(filters, only, split);
+document.body.append(filters, tools, split);
 open(views[0].id);

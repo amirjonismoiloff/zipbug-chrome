@@ -15,10 +15,14 @@ h3 { margin: 20px 0 6px; font-size: 14px; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .filters button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; }
 .filters button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.only { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 12px; cursor: pointer; }
+.only { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .only input { width: 16px; height: 16px; margin: 0; accent-color: var(--fg); }
 .only span { color: var(--dim); }
-.wide .only { display: none; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.search { flex: 0 1 380px; min-width: 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: inherit; font: inherit; }
+.search::placeholder { color: var(--dim); opacity: 1; }
+.list .note { padding: 4px 12px; }
+.wide .tools { display: none; }
 .split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .list { overflow: auto; border-right: 1px solid var(--line); }
 .detail { overflow: auto; padding: 18px; }

@@ -36,6 +36,10 @@ function render() {
   const api = boxes.find((b) => b.dataset.key === 'apiOnly')!;
   api.disabled = !settings.network && !settings.fullHar;
   $('apiHint').hidden = api.disabled || !api.checked;
+  // Содержимое записывает только полный HAR, а «Только запросы к API» и так убирает файлы сайта.
+  const assets = boxes.find((b) => b.dataset.key === 'assets')!;
+  assets.disabled = !settings.fullHar || settings.apiOnly;
+  $('assetsHint').hidden = assets.disabled || !assets.checked;
   $('consoleCount').textContent = state.consoleCount ? `(${state.consoleCount})` : '';
   $('stepsCount').textContent = state.stepsCount ? `(${state.stepsCount})` : '';
   $('networkCount').textContent = state.networkCount ? `(${state.networkCount})` : '';

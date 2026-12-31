@@ -4,7 +4,7 @@
 
 1. Разместите `privacy-policy.html` по публичной ссылке. Копия для GitHub Pages: `../zipbug-privacy/index.html`; при изменении политики обновляйте оба файла.
 2. Зарегистрируйтесь в [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Регистрация платная, взнос разовый. Email аккаунта разработчика потом сменить нельзя.
-3. Загрузите `release/zipbug-1.2.0.zip` (создаётся командой `npm run package`).
+3. Загрузите `release/zipbug-1.3.1.zip` (создаётся командой `npm run package`).
 4. Заполните Store listing, Privacy и инструкцию для проверяющих текстами ниже.
 5. Отправьте на проверку.
 
@@ -29,7 +29,7 @@ Choose what goes into the report:
 • what was clicked and which fields were changed, without the text typed
 • console errors and warnings
 • network requests, with the data sent and the server response for failed ones
-• a full HAR with all response bodies, on by default, or only API requests without styles, fonts, images and scripts
+• a full HAR with API responses, on by default, or only API requests without styles, fonts, images and scripts
 • page HTML and applied styles
 • localStorage and cookies
 
@@ -55,7 +55,7 @@ ZipBug превращает ошибку на веб-странице в фай�
 • что нажато и какие поля изменены, без введённого текста
 • ошибки и предупреждения консоли
 • сетевые запросы, а для упавших ещё отправленные данные и ответ сервера
-• полный HAR со всеми телами ответов, включён по умолчанию, или только запросы к API без стилей, шрифтов, картинок и скриптов
+• полный HAR с ответами API, включён по умолчанию, или только запросы к API без стилей, шрифтов, картинок и скриптов
 • HTML страницы и применённые стили
 • localStorage и cookies
 

@@ -14,6 +14,9 @@ export interface ViewerRequest {
   binary: boolean;
   /** Тело обрезано или не поместилось: целиком оно в network.har. */
   shortened: boolean;
+  /** Содержимое файла сайта не сохраняли. */
+  omitted: boolean;
+  size?: number;
 }
 export type ViewerError = ConsoleEntry;
 
@@ -51,7 +54,7 @@ const LABELS = [
   'navigate', 'click', 'input', 'choose', 'submit', 'element', 'place', 'section', 'selector', 'noValue', 'steps', 'quoted', 'request', 'warning', 'error', 'url', 'status', 'started', 'duration', 'type', 'note', 'sent', 'sentMissing', 'received',
   'receivedMissing', 'lightMissing', 'binary', 'empty', 'shortened', 'requestHeaders', 'responseHeaders', 'unknown', 'stack',
   'details', 'repeated', 'source', 'page', 'environment', 'missing', 'privacy', 'files', 'filters', 'important', 'all',
-  'requests', 'console', 'screenshot', 'shotError', 'shotEnd', 'zoom', 'about', 'nothing', 'apiOnly', 'apiHidden',
+  'requests', 'console', 'screenshot', 'shotError', 'shotEnd', 'zoom', 'about', 'nothing', 'apiOnly', 'apiHidden', 'search', 'notFound', 'foundHidden', 'size', 'omitted',
 ] as const;
 
 function labels(): Record<string, string> {
@@ -64,10 +67,10 @@ function labels(): Record<string, string> {
   ]);
 }
 
-function image(bytes: Uint8Array): string {
+function image(bytes: Uint8Array, type = 'png'): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return `data:image/png;base64,${btoa(binary)}`;
+  return `data:image/${type};base64,${btoa(binary)}`;
 }
 
 /** Тела ограничены: место получают сначала упавшие запросы, потом самые новые. */
@@ -85,12 +88,12 @@ function prepareRequests(entries: NetEntry[], mask: boolean): ViewerRequest[] {
       left = Math.max(0, left - out.length);
       return out || (body ? undefined : '');
     };
-    const { url, method, type, start, end, status, statusText, error, comment, requestHeaders, responseHeaders } = e;
-    const visible = { url, method, type, start, end, status, statusText, error, comment, requestHeaders, responseHeaders };
+    const { url, method, type, start, end, status, statusText, error, comment, size, requestHeaders, responseHeaders } = e;
+    const visible = { url, method, type, start, end, status, statusText, error, comment, size, requestHeaders, responseHeaders };
     const binary = Boolean(e.bodyBase64);
     return {
       ...(mask ? maskDeep(visible) : visible),
-      failed: isFailed(e), api: isApi(e), binary, postData: fit(e.postData), body: binary ? undefined : fit(e.body), shortened,
+      failed: isFailed(e), api: isApi(e), omitted: Boolean(e.omitted), binary, postData: fit(e.postData), body: binary ? undefined : fit(e.body), shortened,
     };
   };
   return [...entries]
@@ -130,7 +133,7 @@ export function buildHtml(input: ReportInput, files: string[], viewer: Viewer): 
     privacy: s.mask ? t('privacyMaskedReport') : t('privacyRawReport'),
     files: [...new Set(files.map((name) => name.replace(/^(screenshot-error-)\d+/, '$1*')))].map((name) => [name, t(`file_${name}` as TextKey)]),
     shots: s.screenshot ? input.shots.map(({ times, data }) => ({ times, src: `data:image/jpeg;base64,${data}` })) : [],
-    ...(s.screenshot && input.screenshot ? { screenshot: image(input.screenshot) } : {}),
+    ...(s.screenshot && input.screenshot ? { screenshot: input.preview ? image(input.preview, 'webp') : image(input.screenshot) } : {}),
   };
 
   // Данные чужой страницы не должны закрыть тег script, а CSP запрещает сеть и любой чужой код.

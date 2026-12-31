@@ -171,6 +171,14 @@ describe('имена в действиях', () => {
     ['Оплатить 1.5 USD', 'Оплатить 1.5 USD'], ['Личный кабинет - omniom', 'Личный кабинет - omniom'],
   ])('%s', (from, to) => expect(masked(from)).toBe(to));
 
+  it('displayName: скрывает людей, но не списки и компоненты', () => {
+    expect(maskText('{"displayName":"Иван Иванов","x":1}')).toBe('{"displayName":"Ив***","x":1}');
+    expect(maskDeep({ userDisplayName: 'John Doe', displayName: 'Button' })).toEqual({ userDisplayName: 'Jo***', displayName: 'Button' });
+    expect(maskText(maskText('{"displayName":"John Doe"}'))).toBe('{"displayName":"Jo***"}');
+    expect(masked('Карточка John Doe', '{"value":[{"displayName":"John Doe","mail":"j@a.test"}]}')).toBe('Карточка ***');
+    expect(masked('Site Pages', '{"value":[{"displayName":"Site Pages","id":"1"}]}')).toBe('Site Pages');
+  });
+
   it('узнаёт имя из ответа сервера', () => {
     expect(masked('Амина Каримова', '{"full_name":"Каримова Амина"}')).toBe('***');
     expect(masked('Профиль: Амина', '{"firstName":"\\u0410\\u043c\\u0438\\u043d\\u0430"}')).toBe('Профиль: ***');
@@ -442,6 +450,32 @@ describe('отчёт', () => {
     expect(urls(true)).toEqual({ har: ['/api', '/light', '/form', '/lost.js'], api: 3, note: true });
     expect(urls(false)).toMatchObject({ api: 3, note: false });
     expect(urls(false).har).toHaveLength(8);
+  });
+
+  it('без галочки не сохраняет содержимое файлов сайта, но сохраняет ответы API, страницы и ошибки', () => {
+    const network = [
+      net({ url: 'https://a.test/api', body: '{}' }),
+      net({ url: 'https://a.test/page', type: 'document', body: '<p>' }),
+      net({ url: 'https://a.test/a.js', type: 'script', body: 'run()', size: 5 }),
+      net({ url: 'https://a.test/a.png', type: 'image', body: 'AA==', bodyBase64: true }),
+      net({ url: 'https://a.test/lost.js', type: 'script', status: 404, body: 'нет' }),
+    ].map((e, i) => ({ ...e, start: 1000 + i }));
+    const build = (assets: boolean) => {
+      const files = buildReport({ ...input({ fullHar: true, assets }), network, fullNetwork: true });
+      return { har: JSON.parse(files['network.har'] as string).log.entries, data: dataOf(files) };
+    };
+    const small = build(false);
+    expect(small.har.map((e: any) => e.response.content.text)).toEqual(['{}', '<p>', undefined, undefined, 'нет']);
+    expect(small.har[2].response.content.size).toBe(5);
+    expect(small.data.requests.map((r) => r.omitted)).toEqual([false, false, true, true, false]);
+    expect(small.data.notes.some((n) => /: 2\./.test(n))).toBe(true);
+    expect(build(true).har.map((e: any) => e.response.content.text)).toEqual(['{}', '<p>', 'run()', 'AA==', 'нет']);
+  });
+
+  it('в report.html кладёт лёгкую копию снимка, а отдельный файл не меняет', () => {
+    const files = buildReport({ ...input(), preview: new Uint8Array([2]) });
+    expect(dataOf(files).screenshot).toBe('data:image/webp;base64,Ag==');
+    expect(files['screenshot.png']).toEqual(new Uint8Array([1]));
   });
 
   it('записывает IP сервера только без маскирования', () => {

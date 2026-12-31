@@ -1,4 +1,4 @@
-import { buildHar, isApi, isFailed } from './har';
+import { buildHar, isApi, isAsset, isFailed } from './har';
 import { t } from './i18n';
 import { buildHtml, type Viewer } from './html';
 import { HIDDEN, maskDeep, maskText } from './mask';
@@ -13,6 +13,8 @@ export interface ReportInput {
   host: string;
   page: PageData | null;
   screenshot?: Uint8Array;
+  /** Лёгкая копия снимка (WebP) для report.html. */
+  preview?: Uint8Array;
   /** Снимки в момент ошибок. */
   shots: Shot[];
   console: ConsoleEntry[];
@@ -41,10 +43,18 @@ function keepApi(input: ReportInput): ReportInput {
   return n ? { ...input, network, notes: [...input.notes, t('noteApiOnly', { n })] } : input;
 }
 
+function dropAssetBodies(input: ReportInput): ReportInput {
+  const n = input.network.filter(isAsset).length;
+  if (!n) return input;
+  const network = input.network.map((e) => (isAsset(e) ? { ...e, body: undefined, bodyBase64: undefined, omitted: true } : e));
+  return { ...input, network, notes: [...input.notes, t('noteAssets', { n })] };
+}
+
 export function buildReport(source: ReportInput): ReportFiles {
   const { settings: s, page } = source;
   const named = s.mask ? { ...source, steps: maskStepNames(source.steps, source.network) } : source;
-  const input = s.apiOnly && (s.network || s.fullHar) ? keepApi(named) : named;
+  const chosen = s.apiOnly && (s.network || s.fullHar) ? keepApi(named) : named;
+  const input = s.assets || !chosen.fullNetwork ? chosen : dropAssetBodies(chosen);
   const deep = <T>(v: T): T => (s.mask ? maskDeep(v) : v);
   const text = (v: string) => (s.mask ? maskText(v) : v);
   const json = (v: unknown) => JSON.stringify(deep(v), null, 2);

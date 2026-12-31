@@ -7,6 +7,8 @@ export interface Settings {
   fullHar: boolean;
   /** Оставить только запросы к API и упавшие. */
   apiOnly: boolean;
+  /** Сохранять содержимое успешно загруженных скриптов, стилей, шрифтов, картинок и медиа. */
+  assets: boolean;
   html: boolean;
   styles: boolean;
   storage: boolean;
@@ -15,7 +17,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   screenshot: true, environment: true, console: true, steps: true, network: true,
-  fullHar: true, apiOnly: false, html: false, styles: false, storage: false, mask: true,
+  fullHar: true, apiOnly: false, assets: false, html: false, styles: false, storage: false, mask: true,
 };
 
 export interface ConsoleEntry {
@@ -74,6 +76,8 @@ export interface NetEntry {
   size?: number;
   body?: string;
   bodyBase64?: boolean;
+  /** Содержимое не сохранено намеренно, чтобы архив был меньше. */
+  omitted?: boolean;
   comment?: string;
 }
 
