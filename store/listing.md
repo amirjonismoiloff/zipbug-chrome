@@ -38,7 +38,7 @@ How it works
 2. Click “Start recording”, reproduce the bug and click “Done, download” on the panel. The page reloads when recording starts.
 3. Send the archive to whoever will fix the bug. They start with report.html, which opens in any browser, even offline.
 
-Turn recording on for the sites you test, and the report will also include the actions, errors and failed requests that happened before you clicked. To save a report right away without recording, untick “Full HAR with responses” and click “Download ZIP”. Chrome shows a debugging banner while a full recording is running.
+To report an error that has already happened, turn on “Record this site” in advance for the sites you test and untick “Full HAR with responses”. Then “Download ZIP” saves a report right away, with the actions, errors and failed requests from before you clicked. Chrome shows a debugging banner while a full recording is running.
 
 Privacy
 ZipBug has no servers, accounts or analytics. Reports are saved only to your computer. Recognized passwords and tokens are replaced with *** by default, and emails, logins and phone numbers are shown only in part, like am***@gmail.com. Form fields with passwords and personal data are covered in screenshots, but other text in them is not. Recognition is not perfect, so check the archive before sharing it.
@@ -64,7 +64,7 @@ ZipBug превращает ошибку на веб-странице в фай�
 2. Нажмите «Начать запись», повторите ошибку и нажмите «Готово, скачать» на панели. В начале записи страница перезагрузится.
 3. Передайте архив тому, кто будет исправлять ошибку. Начать удобно с файла report.html: он открывается в любом браузере, даже без интернета.
 
-Включите запись на сайтах, которые тестируете, и в отчёт попадут действия, ошибки и упавшие запросы, случившиеся до нажатия. Чтобы сохранить отчёт сразу, без записи, снимите галочку «Полный HAR с ответами» и нажмите «Скачать ZIP». Во время полной записи Chrome показывает плашку об отладке.
+Чтобы сообщить об ошибке, которая уже случилась, заранее включите «Запись на сайте» там, где тестируете, и снимите галочку «Полный HAR с ответами». Тогда «Скачать ZIP» сразу сохранит отчёт с действиями, ошибками и упавшими запросами, которые были до нажатия. Во время полной записи Chrome показывает плашку об отладке.
 
 Приватность
 У ZipBug нет серверов, аккаунтов и аналитики. Отчёты сохраняются только на ваш компьютер. Распознанные пароли и токены по умолчанию заменяются на ***, а email, логины и телефоны видны только частично, например am***@gmail.com. На скриншотах закрываются поля с паролями и личными данными, но не остальной текст. Распознавание не идеально, поэтому проверяйте архив перед отправкой.
