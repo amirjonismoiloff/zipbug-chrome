@@ -1,0 +1,58 @@
+:root { color-scheme: dark; --bg:#1d2023; --soft:#282d31; --fg:#eceff1; --dim:#a3adb7; --line:#3c4248; --bad:#ff8a80; --badbg:#3a2422; --warn:#f0c062; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; margin: 0; padding: 22px 24px; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.brand { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 20px; font-weight: 700; line-height: 1; }
+.logo { width: 40px; height: 40px; margin: -5px 0 -5px -5px; }
+h1 { margin: 0 0 2px; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+h2 { margin: 0 0 10px; font-size: 16px; overflow-wrap: anywhere; }
+h3 { margin: 20px 0 6px; font-size: 14px; }
+.more { max-width: 80ch; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.meta { margin: 0 0 14px; color: var(--dim); overflow-wrap: anywhere; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.filters button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; }
+.filters button[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.only { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 12px; cursor: pointer; }
+.only input { width: 16px; height: 16px; margin: 0; accent-color: var(--fg); }
+.only span { color: var(--dim); }
+.wide .only { display: none; }
+.split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.list { overflow: auto; border-right: 1px solid var(--line); }
+.detail { overflow: auto; padding: 18px; }
+.wide .split { grid-template-columns: minmax(0, 1fr); }
+.wide .list { display: none; }
+.row { display: grid; grid-template-columns: 70px 74px minmax(0, 1fr); gap: 10px; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; content-visibility: auto; contain-intrinsic-size: auto 40px; }
+.row:hover { background: var(--soft); }
+.row time, .row code, pre { font: 13px/1.5 ui-monospace, Consolas, monospace; }
+.row time, .row .kind { color: var(--dim); }
+.row .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.row.bad { background: var(--badbg); }
+.row.bad .kind, .row.bad .text { color: var(--bad); }
+.row.bad .text { font-weight: 600; }
+.row.warn .kind { color: var(--warn); }
+.row[aria-current=true] { box-shadow: inset 0 0 0 2px var(--fg); }
+.row:focus-visible { outline-offset: -4px; }
+pre { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+dl { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+dt { color: var(--dim); overflow-wrap: anywhere; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.note { margin: 6px 0; color: var(--dim); }
+details { margin-top: 18px; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details dl { margin-top: 8px; font-size: 13px; }
+.detail img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.shot { display: block; max-width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.shot img { max-height: 320px; }
+.shot.big { cursor: zoom-out; }
+.shot.big img { max-height: none; }
+ul { margin: 0; padding-left: 20px; }
+@media (max-width: 820px) {
+  html, body { height: auto; }
+  body { padding: 16px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .list { max-height: 50vh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media print { html, body { height: auto; } .split, .list, .detail { overflow: visible; } }

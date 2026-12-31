@@ -1,0 +1,6 @@
+{
+  "name": { "message": "ZipBug: Bug Report with Screenshot, Console & HAR" },
+  "description": { "message": "Bug report in one ZIP: screenshot, actions, console, HAR. No sign-up. Saved only to your computer, passwords and tokens masked." },
+  "title": { "message": "ZipBug: bug report" },
+  "command": { "message": "Download a report, or start and stop recording" }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "zipbug",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "npm run typecheck && npm test && npm run build && node scripts/package.mjs",
+    "store:images": "node scripts/build.mjs --e2e && node scripts/store-images.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run test/unit",
+    "test:e2e": "node scripts/build.mjs --e2e && node scripts/build.mjs --narrow && node test/e2e.mjs && node test/e2e-en.mjs && node test/e2e-narrow.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12"
+  }
+}

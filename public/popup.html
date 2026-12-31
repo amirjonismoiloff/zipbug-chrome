@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ZipBug</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <section id="notice" hidden>
+    <h1 data-i18n="noticeTitle"></h1>
+    <p data-i18n="noticeCollects"></p>
+    <p data-i18n="noticeRecords"></p>
+    <p data-i18n="noticeLocal"></p>
+    <button id="accept" class="primary" data-i18n="noticeAccept"></button>
+  </section>
+  <div id="app" hidden>
+  <header>
+    <strong id="host">…</strong>
+    <label class="switch"><input type="checkbox" id="enabled"> <span data-i18n="recordSite"></span></label>
+  </header>
+  <p id="hint" class="hint" hidden></p>
+  <button id="reload" class="link" data-i18n="reloadPage" hidden></button>
+
+  <label class="field"><span data-i18n="whatHappened"></span>
+    <textarea id="description" rows="3" data-i18n-placeholder="descriptionExample"></textarea>
+  </label>
+
+  <fieldset id="options">
+    <legend data-i18n="include"></legend>
+    <label><input type="checkbox" data-key="screenshot"> <span data-i18n="optScreenshot"></span></label>
+    <label><input type="checkbox" data-key="environment"> <span data-i18n="optEnvironment"></span></label>
+    <label><input type="checkbox" data-key="console"> <span data-i18n="optConsole"></span> <span id="consoleCount" class="count"></span></label>
+    <label><input type="checkbox" data-key="steps"> <span data-i18n="optSteps"></span> <span id="stepsCount" class="count"></span></label>
+    <label><input type="checkbox" data-key="network"> <span data-i18n="optNetwork"></span> <span id="networkCount" class="count"></span></label>
+    <label><input type="checkbox" data-key="fullHar"> <span data-i18n="optFullHar"></span></label>
+    <label class="sub"><input type="checkbox" data-key="apiOnly" aria-describedby="apiHint"> <span data-i18n="optApiOnly"></span></label>
+    <p id="apiHint" class="hint sub" data-i18n="hintApiOnly"></p>
+    <label><input type="checkbox" data-key="html"> <span data-i18n="optHtml"></span></label>
+    <label><input type="checkbox" data-key="styles"> <span data-i18n="optStyles"></span></label>
+    <label><input type="checkbox" data-key="storage"> <span data-i18n="optStorage"></span></label>
+    <hr>
+    <label><input type="checkbox" data-key="mask"> <span data-i18n="optMask"></span></label>
+  </fieldset>
+
+  <p id="privacy" class="hint"></p>
+  <button id="main" class="primary" disabled></button>
+  <button id="cancel" class="link" data-i18n="cancelRecording" hidden></button>
+  <p id="shortcut" class="hint" hidden></p>
+  <button id="setShortcut" class="link" data-i18n="setShortcut" hidden></button>
+  <p id="status" role="status"></p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
